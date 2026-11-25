@@ -6214,14 +6214,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 10
   speedBack: 5
-  jumpCounter: 1
-  rb: {fileID: 0}
-  mouseSensitivity: 100
-  playerBody: {fileID: 0}
+  timeInJump: 0
+  jumpCounter: 3
   isOnWall: 0
   isOnGround: 1
   rightCollision: 0
   leftCollision: 0
+  wallJumping: 0
+  rb: {fileID: 0}
+  mouseSensitivity: 100
+  playerBody: {fileID: 0}
 --- !u!54 &7921840403852143241
 Rigidbody:
   m_ObjectHideFlags: 0

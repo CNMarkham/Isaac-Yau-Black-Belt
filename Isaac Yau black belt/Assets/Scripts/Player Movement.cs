@@ -8,17 +8,20 @@ public class PlayerMovement : MonoBehaviour
 {
     public int speed = 10;
     public int speedBack = 5;
+    [SerializeField]
+    private float timeInJump = 0f;
     public int jumpCounter = 1;
-    public Rigidbody rb;
-    public float mouseSensitivity = 100f;
-    public Transform playerBody; // Assign your Player capsule/object here
     public bool isOnWall = false;
     public bool isOnGround = true;
     public bool rightCollision;
     public bool leftCollision;
+    public bool wallJumping = false;
 
     private float yRotation = 0f;
 
+    public Rigidbody rb;
+    public float mouseSensitivity = 100f;
+    public Transform playerBody; // Assign your Player capsule/object here
     
 
     // Start is called before the first frame update
@@ -30,47 +33,67 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per framew
     void Update()
     {
-        Vector3 direction = transform.forward;
+        if (wallJumping)
+        {
+            timeInJump += Time.deltaTime;
+            if (timeInJump > 1f)
+            {
+                wallJumping = false;    
+                timeInJump = 0f;
+            }
+            return;
+        }
+
+       Vector3 direction = transform.forward;
         Vector3 directionRight = transform.right;
-        rb.velocity = new Vector3(0, rb.velocity.y, 0);
-        if (Input.GetKey("w"))
+        
+
+        if (isOnGround)
         {
-            Vector3 move = direction * speed;
-            rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
-        }
-        if (Input.GetKey("s"))
-        {
-            Vector3 move = direction * -speedBack; // Negative forward goes backward
-            rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
-        }
-        if (Input.GetKey("d"))
-        {
-            Vector3 move = directionRight * speed; // Use directionRight for both X and Z
-            rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
-        }
-        if (Input.GetKey("a"))
-        {
-            Vector3 move = directionRight * -speed; // Negative right goes left
-            rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
+            rb.velocity = new Vector3(0, rb.velocity.y, 0);
+            if (Input.GetKey("w"))
+            {
+                Vector3 move = direction * speed;
+                rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
+            }
+            if (Input.GetKey("s"))
+            {
+                Vector3 move = direction * -speedBack; // Negative forward goes backward
+                rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
+            }
+            if (Input.GetKey("d"))
+            {
+                Vector3 move = directionRight * speed; // Use directionRight for both X and Z
+                rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
+            }
+            if (Input.GetKey("a"))
+            {
+                Vector3 move = directionRight * -speed; // Negative right goes left
+                rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
+            }
         }
         if (Input.GetKeyDown("space")&& (jumpCounter >= 1))
         {
             if (isOnWall)
             {
-                rb.AddForce(Vector3.up * speed, ForceMode.Impulse);
                 if (Input.GetKey("a"))
                 {
+                    rb.AddForce(Vector3.up * speed, ForceMode.Impulse);
                     Debug.Log("R WJ");
-                    Vector3 move = directionRight * -speed; // Negative right goes left
+                    Vector3 move = (directionRight + direction) * speed; // Negative right goes left
                     rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
-                    jumpCounter++;
+                    StartCoroutine(DelayedAction());
+                    wallJumping = true;
                 }
                 if (Input.GetKey("d"))
                 {
+                    rb.AddForce(Vector3.up * speed, ForceMode.Impulse);
                     Debug.Log("L WJ");
-                    Vector3 move = directionRight * speed; // Use directionRight for both X and Z
+                    Vector3 move = (-directionRight + direction) * speed; // Use directionRight for both X and Z
                     rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
-                    jumpCounter++;
+                    //rb.velocity = new Vector3(move.x, rb.velocity.y, Mathf.Abs(move.z) * transform.forward.z);
+                    StartCoroutine(DelayedAction());
+                    wallJumping = true;
                 }
             }
             else if (isOnGround)
