@@ -16,6 +16,7 @@ public class Cameraupanddown : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+
         // Get how much the mouse moved this frame, multiplied by sensitivity
         float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
 

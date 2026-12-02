@@ -71,6 +71,10 @@ public class PlayerMovement : MonoBehaviour
                 Vector3 move = directionRight * -speed; // Negative right goes left
                 rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
             }
+            if (Input.GetKeyDown("q"))
+            {
+                
+            }
         }
         if (Input.GetKeyDown("space")&& (jumpCounter >= 1))
         {
@@ -108,7 +112,7 @@ public class PlayerMovement : MonoBehaviour
         }
       
 
-
+        /* pre-cinemachine
         // Get how much the mouse moved this frame, multiplied by sensitivity
         float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
 
@@ -118,6 +122,7 @@ public class PlayerMovement : MonoBehaviour
 
         // 2. Look LEFT and RIGHT (Rotates the entire player body on the Y axis)
         gameObject.transform.localRotation = Quaternion.Euler(0f, yRotation, 0f);
+        */
     }
     IEnumerator DelayedAction()
     {
