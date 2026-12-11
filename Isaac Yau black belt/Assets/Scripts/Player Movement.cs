@@ -3,9 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using Cinemachine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    public GameObject cam;
+    private Vector3 prevCamPos;
+    private Quaternion prevCamRot;
     public int speed = 10;
     public int speedBack = 5;
     [SerializeField]
@@ -22,6 +26,8 @@ public class PlayerMovement : MonoBehaviour
     public Rigidbody rb;
     public float mouseSensitivity = 100f;
     public Transform playerBody; // Assign your Player capsule/object here
+    public Cameraupanddown camY;
+    public CinemachineBrain camBrain;
     
 
     // Start is called before the first frame update
@@ -33,6 +39,8 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per framew
     void Update()
     {
+        //transform.Rotate(0, Mathf.MoveTowards(transform.rotation.y, cam.transform.rotation.y*-1, 1),0);
+
         if (wallJumping)
         {
             timeInJump += Time.deltaTime;
@@ -44,7 +52,7 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-       Vector3 direction = transform.forward;
+        Vector3 direction = transform.forward;
         Vector3 directionRight = transform.right;
         
 
@@ -110,19 +118,39 @@ public class PlayerMovement : MonoBehaviour
             }
 
         }
-      
 
-        /* pre-cinemachine
+
+        // pre-cinemachine
         // Get how much the mouse moved this frame, multiplied by sensitivity
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
+        if (Input.GetMouseButtonDown(1))
+        {
+            camY.enabled = false;
+            camBrain.enabled = true;
+            prevCamPos = cam.transform.localPosition;
+            prevCamRot = cam.transform.localRotation;
+        }
+        else if (Input.GetMouseButtonUp(1))
+        {
 
-        yRotation += mouseX;
+            camBrain.enabled = false;
+            camY.enabled = true;
+            cam.transform.localPosition = prevCamPos;
+            cam.transform.localRotation = prevCamRot;
+        }
+        else
+        {
 
-        // Get how much the mouse moved this frame, multiplied by sensitivity
+            float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
 
-        // 2. Look LEFT and RIGHT (Rotates the entire player body on the Y axis)
-        gameObject.transform.localRotation = Quaternion.Euler(0f, yRotation, 0f);
-        */
+            yRotation += mouseX;
+
+            // Get how much the mouse moved this frame, multiplied by sensitivity
+
+            // 2. Look LEFT and RIGHT (Rotates the entire player body on the Y axis)
+            gameObject.transform.localRotation = Quaternion.Euler(0f, yRotation, 0f);
+        }
+        
+        
     }
     IEnumerator DelayedAction()
     {
