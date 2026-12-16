@@ -28,6 +28,7 @@ public class PlayerMovement : MonoBehaviour
     public Transform playerBody; // Assign your Player capsule/object here
     public Cameraupanddown camY;
     public CinemachineBrain camBrain;
+    public CinemachineFreeLook freeCam;
     
 
     // Start is called before the first frame update
@@ -125,7 +126,8 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetMouseButtonDown(1))
         {
             camY.enabled = false;
-            camBrain.enabled = true;
+            freeCam.ForceCameraPosition(camY.transform.position, camY.transform.rotation);
+            camBrain.enabled = true;            
             prevCamPos = cam.transform.localPosition;
             prevCamRot = cam.transform.localRotation;
         }
