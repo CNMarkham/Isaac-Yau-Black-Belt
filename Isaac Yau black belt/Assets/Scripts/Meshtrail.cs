@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class Meshtrail : MonoBehaviour
 {
@@ -8,16 +9,13 @@ public class Meshtrail : MonoBehaviour
 
     [Header("Mesh Related")]
     public float meshRefreshRate = 0.1f;
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+    public Material material;
     private bool isTrailActive;
+    private SkinnedMeshRenderer[] skinnedMeshRenderers;
     // Update is called once per frame
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.Space) && !isTrailActive) 
+        if(Input.GetKeyDown(KeyCode.R) && !isTrailActive) 
         {
             isTrailActive = true;
             StartCoroutine (ActivateTrail(activeTime));
@@ -30,6 +28,21 @@ public class Meshtrail : MonoBehaviour
         {
             timeActive -= meshRefreshRate;
 
+            if(skinnedMeshRenderers == null)
+                skinnedMeshRenderers = GetComponentsInChildren<SkinnedMeshRenderer>();
+                
+            for(int i=0; i<skinnedMeshRenderers.Length; i++)
+            {
+                GameObject gObj = new GameObject();
+
+                MeshRenderer mr = gObj.AddComponent<MeshRenderer>();
+                MeshFilter mf = gObj.AddComponent<MeshFilter>();
+                mr.material = material;
+
+                Mesh mesh = new Mesh();
+                skinnedMeshRenderers[i].BakeMesh(mesh);
+
+                mf.mesh = mesh;            }
             yield return new WaitForSeconds(meshRefreshRate);
         }
 
